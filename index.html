@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser-arcade-physics.min.js"></script>
+    <style>
+        body { margin: 0; background: #222; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+    </style>
+</head>
+<body>
+
+<script>
+const config = {
+    type: Phaser.AUTO,
+    width: 400,
+    height: 600,
+    physics: { default: 'arcade', arcade: { gravity: { y: 300 } } },
+    scene: { preload: preload, create: create, update: update }
+};
+
+const game = new Phaser.Game(config);
+let player, candies, score = 0, scoreText;
+
+function preload() {
+    // Yahan aap apni images ke links dal sakte hain
+    this.load.image('sky', 'https://labs.phaser.io/assets/skies/space3.png');
+    this.load.image('basket', 'https://labs.phaser.io/assets/sprites/platform.png');
+    this.load.image('candy', 'https://labs.phaser.io/assets/sprites/apple.png');
+}
+
+function create() {
+    this.add.image(200, 300, 'sky');
+    
+    // Player (Basket)
+    player = this.physics.add.sprite(200, 550, 'basket').setScale(0.5);
+    player.setCollideWorldBounds(true);
+    player.body.setAllowGravity(false);
+
+    // Candies Group
+    candies = this.physics.add.group();
+
+    // Score Text
+    scoreText = this.add.text(16, 16, 'Score: 0', { fontSize: '32px', fill: '#fff' });
+
+    // Loop for falling candies
+    this.time.addEvent({
+        delay: 1000,
+        callback: () => {
+            let x = Phaser.Math.Between(20, 380);
+            let candy = candies.create(x, 0, 'candy');
+            candy.setBounce(0.3);
+        },
+        loop: true
+    });
+
+    // Collision Detection
+    this.physics.add.overlap(player, candies, (p, candy) => {
+        candy.destroy();
+        score += 10;
+        scoreText.setText('Score: ' + score);
+    }, null, this);
+}
+
+function update() {
+    // Touch/Mouse movement
+    if (this.input.activePointer.isDown) {
+        player.x = this.input.activePointer.x;
+    }
+}
+</script>
+
+</body>
+</html>
